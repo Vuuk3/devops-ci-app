@@ -134,4 +134,12 @@ jobs:
         working-directory: ansible
         run: ansible-playbook site.yml -e "app_tag=${GITHUB_SHA}"
       - name: Check through Nginx
-        run: curl --noproxy '*' --fail --silent --show-error --max-time 10 "http://${VM_HOST}/health"
+        run: |
+          status=$(curl --noproxy '*' --fail --silent --show-error --max-time 10 \
+            --output "${RUNNER_TEMP}/devops-health.json" --write-out '%{http_code}' \
+            "http://${VM_HOST}/health")
+          if [ "$status" != 200 ]; then
+            echo "::error::Expected HTTP 200 from Nginx /health, got ${status}"
+            exit 1
+          fi
+          cat "${RUNNER_TEMP}/devops-health.json"
