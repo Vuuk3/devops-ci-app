@@ -1,0 +1,20 @@
+---
+- name: Configure and deploy devops VM
+  hosts: vm
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Bootstrap Python on minimal Ubuntu
+      ansible.builtin.raw: >-
+        command -v python3 >/dev/null 2>&1 ||
+        (apt-get update && apt-get install -y python3)
+      register: python_bootstrap
+      changed_when: "'Setting up python3' in python_bootstrap.stdout"
+
+    - name: Gather facts after Python bootstrap
+      ansible.builtin.setup:
+  roles:
+    - base
+    - ssh
+    - nginx
+    - app
